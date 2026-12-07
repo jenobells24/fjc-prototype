@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FJC Operations · Login demo</title>
+<title>FJC Operations · Demo</title>
 <style>
 /* Colours and layout follow the FJC prototype. */
 :root {
@@ -93,6 +93,49 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 }
 @media (prefers-reduced-motion: no-preference) { .rail > a, button { transition: background .15s, color .15s; } }
 
+/* Module screens */
+.n { text-align: right; }
+th.n { text-align: right; }
+.nowrap { white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.subtabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-top: -4px; }
+.subtabs a { padding: 8px 12px; color: var(--muted); text-decoration: none; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; min-height: 40px; display: inline-flex; align-items: center; }
+.subtabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+.filters { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.filters .field { min-width: 180px; flex: 1 1 180px; max-width: 280px; }
+label.check { display: flex; gap: 8px; align-items: center; font-size: 15px; min-height: 40px; }
+label.check input { width: 18px; height: 18px; min-height: 0; }
+.checks { display: flex; flex-direction: column; gap: 4px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { font-size: 13px; font-weight: 500; margin-bottom: 6px; padding: 0; }
+.lines { display: flex; flex-direction: column; gap: 8px; }
+.line { display: grid; grid-template-columns: minmax(0, 2fr) minmax(90px, 1fr); gap: 8px; }
+.line .field-err { grid-column: 1 / -1; margin: 0; }
+.line.bad select, .line.bad input { border-color: var(--bad); }
+.line.head-row { font-size: 12px; color: var(--muted); }
+button.small { padding: 4px 12px; font-size: 13px; min-height: 32px; }
+button.danger { color: var(--bad); border-color: var(--bad); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.tile.accent { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+.tile .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.tile .v { font-family: var(--mono); font-size: 26px; }
+.tile .d { font-size: 12px; color: var(--muted); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.panel h2 { margin-bottom: 10px; }
+.inline { display: flex; gap: 8px; align-items: center; }
+.inline input { width: auto; }
+.small-form input { width: 100px; }
+.p-info { background: var(--accent-soft); color: var(--accent); }
+.neg { color: var(--bad); font-weight: 600; }
+.pos { color: var(--good); font-weight: 600; }
+.history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.history .muted { margin-right: 6px; }
+@media (max-width: 860px) {
+  .tiles, .grid2 { grid-template-columns: 1fr; }
+  .filters .field { max-width: none; }
+}
+
 .banner { margin: 0; font-size: 13px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 6px; padding: 6px 10px; }
 .auth-wrap { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px; padding: 24px 0; }
 .demo-users h2 { margin-bottom: 4px; }
@@ -118,7 +161,7 @@ code { font-family: var(--mono); background: var(--bg); padding: 1px 5px; border
     store: { label: 'FJC Store', modules: ['D'] },
   };
   const ASSIGNABLE = ['driver', 'checker1_baboy', 'checker1_manok', 'checker2', 'store'];
-  const KEY = 'fjc-login-demo-v1';
+  const KEY = 'fjc-demo-v2';
   const DEMO_PW = 'demo1234';
   const t0 = new Date().toISOString();
   const seed = () => ({
@@ -160,7 +203,7 @@ code { font-family: var(--mono); background: var(--bg); padding: 1px 5px; border
     app.innerHTML = `<div class="shell"><nav class="rail" aria-label="Main">
       <div class="brand"><b>FJC Livestock</b><span>Operations</span></div>
       ${ROLES[u.role].modules.map((k) => link('#/' + MODULES[k][1], MODULES[k][0], k)).join('')}
-      ${ROLES[u.role].admin ? link('#/accounts', 'Accounts', 'accounts') : ''}
+      ${ROLES[u.role].admin ? link('#/items', 'Items', 'items') + link('#/accounts', 'Accounts', 'accounts') : ''}
       <div class="who"><div><b>${e(u.full_name)}</b></div><div>${ROLES[u.role].label} · ${e(u.username)}</div>
         <a class="minor" href="#/password">Change password</a><button type="button" class="link" data-act="logout">Sign out</button></div>
     </nav><main>${banner}${body}</main></div>`;
@@ -187,7 +230,7 @@ code { font-family: var(--mono); background: var(--bg); padding: 1px 5px; border
   function forbidden(u) { shell(u, '', `<div class="head"><div><h1 tabindex="-1">Not available for your role</h1></div></div><div class="panel"><p>Your account can’t open this page. Ask the Owner if you need access.</p><p><a href="${home(u)}">Go to your home screen</a></p></div>`); }
 
   function moduleView(u, key) {
-    shell(u, key, `<div class="head"><div><h1 tabindex="-1">${key}. ${MODULES[key][0]}</h1><p class="sub">Signed in as ${ROLES[u.role].label}.</p></div></div>
+    shell(u, key, `<div class="head"><div><h1 tabindex="-1">${MODULES[key][0]}</h1><p class="sub">Signed in as ${ROLES[u.role].label}.</p></div></div>
       <div class="panel"><p class="muted">This module is not built yet. It will appear here.</p></div>`);
   }
 
@@ -241,10 +284,12 @@ code { font-family: var(--mono); background: var(--bg); padding: 1px 5px; border
 
   function render() {
     const u = me();
-    const path = location.hash.replace(/^#/, '') || '/';
+    const full = location.hash.replace(/^#/, '') || '/';
+    const [path, qs = ''] = full.split('?');
     if (!u) { if (S.session) { S.session = null; save(); } return loginView(); }
     if (path === '/' || path === '/login') return go(home(u));
     const mod = Object.entries(MODULES).find(([, m]) => '/' + m[1] === path);
+    if (extraRoute(u, path, new URLSearchParams(qs))) return;
     if (mod) return ROLES[u.role].modules.includes(mod[0]) ? moduleView(u, mod[0]) : forbidden(u);
     if (path === '/password') return pwView(u);
     if (path.startsWith('/accounts')) {
@@ -262,7 +307,7 @@ code { font-family: var(--mono); background: var(--bg); padding: 1px 5px; border
     if (!t) return;
     if (t.dataset.fill) { document.getElementById('username').value = t.dataset.fill; document.getElementById('password').value = ''; document.getElementById('password').focus(); return; }
     if (t.dataset.act === 'logout') { S.session = null; save(); go('#/login'); }
-    if (t.dataset.act === 'reset') { S = seed(); save(); go('#/login'); }
+    if (t.dataset.act === 'reset') { S = seed(); seedOrders(S); save(); go('#/login'); }
   });
 
   app.addEventListener('submit', (ev) => {
@@ -279,6 +324,7 @@ code { font-family: var(--mono); background: var(--bg); padding: 1px 5px; border
       delete S.fails[k]; S.session = x.id; save(); return go(home(x));
     }
     if (!u) return render();
+    if (extraSubmit(id, ev.target, u, ev.submitter)) return;
     if (id === 'new') {
       const v = { full_name: (f.full_name || '').trim(), username: (f.username || '').trim(), role: f.role };
       const err = { full_name: nameProblem(v.full_name), username: usernameProblem(v.username, null), password: pwProblem(f.password || '') };
@@ -309,6 +355,298 @@ code { font-family: var(--mono); background: var(--bg); padding: 1px 5px; border
       flash = 'Password changed.'; return render();
     }
   });
+
+  // ---------- Order Taking, Forecast, Clients and stores, Items (sample data) ----------
+  const SPECIES = { baboy: 'Baboy', manok: 'Manok' };
+  const KIND = { store: 'FJC store', client: 'Client' };
+  const ITEM_SEED = [
+    ['Laman', 'baboy', 1, 0], ['Porkchop', 'baboy', 1, 0], ['Giniling', 'baboy', 1, 0], ['Liempo', 'baboy', 1, 0], ['Lomo', 'baboy', 1, 0],
+    ['Ribs', 'baboy', 0, 0], ['Buntot', 'baboy', 0, 0], ['Pata laman', 'baboy', 0, 0], ['Pata una', 'baboy', 0, 0], ['Pata huli', 'baboy', 0, 0],
+    ['Maskara', 'baboy', 0, 1], ['Ulo', 'baboy', 0, 1], ['Pata feet', 'baboy', 0, 1], ['Bungo', 'baboy', 0, 1], ['Bungo chop', 'baboy', 0, 0],
+    ['Laman loob', 'baboy', 0, 1], ['Atay', 'baboy', 0, 1], ['Bato', 'baboy', 0, 1], ['Balat', 'baboy', 0, 0], ['Taba', 'baboy', 0, 0],
+    ['Longanisa', 'baboy', 0, 0], ['Tampalin', 'baboy', 0, 0], ['Sabit', 'manok', 0, 0], ['Manok', 'manok', 0, 0], ['AB', 'manok', 0, 1],
+    ['Isaw', 'manok', 0, 1], ['Paa', 'manok', 0, 1], ['Dugo', 'manok', 0, 1], ['Ulo manok', 'manok', 0, 1], ['Live', 'manok', 0, 0],
+  ];
+  const phDay = (off = 0) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date(Date.now() + off * 86400e3));
+  const dFmt = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  const longDate = (d) => dFmt.format(new Date(d + 'T00:00:00Z'));
+  const validDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && !isNaN(Date.parse(d + 'T00:00:00Z'));
+  const r3 = (n) => Math.round(n * 1000) / 1000;
+  const q3 = (n) => String(r3(Number(n)));
+
+  function seedOrders(s) {
+    const t = new Date().toISOString();
+    s.items = ITEM_SEED.map(([name, species, laman, byp], i) => ({ id: i + 1, name, species, unit: 'kg', laman, byp, yld: null, active: true }));
+    s.items.find((i) => i.species === 'baboy' && i.name === 'Ulo').yld = 4.5; // sample yields so the leftover table shows numbers
+    s.items.find((i) => i.species === 'baboy' && i.name === 'Atay').yld = 1.2;
+    s.nextItem = s.items.length + 1;
+    s.parties = [['Sample Store 1', 'store'], ['Sample Store 2', 'store'], ['Sample Client A', 'client'], ['Sample Client B', 'client']]
+      .map(([name, kind], i) => ({ id: i + 1, name, kind, active: true }));
+    s.nextParty = 5;
+    s.kPerBaboy = 36;
+    s.dayPlans = {};
+    const tmr = phDay(1), it = (n, sp = 'baboy') => s.items.find((i) => i.name === n && i.species === sp).id;
+    s.orders = [
+      { id: 1, party: 1, date: tmr, lines: [[it('Laman'), 25], [it('Liempo'), 10.5], [it('Ulo'), 4.5]], notes: '' },
+      { id: 2, party: 2, date: tmr, lines: [[it('Porkchop'), 12], [it('Giniling'), 8], [it('Atay'), 1]], notes: '' },
+      { id: 3, party: 3, date: tmr, lines: [[it('Manok', 'manok'), 30], [it('Paa', 'manok'), 5]], notes: '' },
+    ].map((o) => ({ ...o, status: 'open', created_at: t, created_by: 1, updated_at: t, updated_by: 1, history: [{ at: t, by: 1, what: 'took the order' }] }));
+    s.nextOrder = 4;
+  }
+  if (!S.items) { seedOrders(S); save(); }
+
+  const itemById = (id) => S.items.find((i) => i.id === Number(id));
+  const partyById = (id) => S.parties.find((p) => p.id === Number(id));
+  const canOrders = (u) => ['owner', 'checker2'].includes(u.role);
+  const subtabs = (cur) => `<nav class="subtabs" aria-label="Order Taking">${[['orders', '#/orders', 'Orders'], ['forecast', '#/orders/forecast', 'Forecast'], ['parties', '#/orders/parties', 'Clients and stores']]
+    .map(([k, h, l]) => `<a href="${h}"${k === cur ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+  const lineText = (l) => { const i = itemById(l[0]); const dup = S.items.some((x) => x.name === i.name && x.species !== i.species); return `${dup ? SPECIES[i.species] + ' ' : ''}${i.name} ${q3(l[1])} ${i.unit}`; };
+  const isPastDay = (d) => d < phDay(0);
+  let pending = null; // values and errors to show after a failed submit
+
+  function ordersList(u, q) {
+    const date = validDate(q.get('date')) ? q.get('date') : '';
+    const party = Number(q.get('party')) || 0, showC = q.get('cancelled') === '1';
+    const rows = S.orders.filter((o) => (date ? o.date === date : o.date >= phDay(0)) && (!party || o.party === party) && (showC || o.status === 'open'))
+      .sort((a, b) => a.date.localeCompare(b.date) || partyById(a.party).name.localeCompare(partyById(b.party).name));
+    shell(u, 'A', `${subtabs('orders')}<div class="head"><div><h1 tabindex="-1">Orders</h1><p class="sub">${date ? 'Delivery on ' + longDate(date) : 'All orders from today on'}</p></div>
+      <a class="btn primary" href="#/orders/new${date ? '?date=' + date : ''}">New order</a></div>${notice()}
+      <form class="panel filters" id="ofilter">
+        <div class="field"><label for="date">Delivery day</label><input id="date" name="date" type="date" value="${date}"></div>
+        <div class="field"><label for="party">Client or store</label><select id="party" name="party"><option value="">All</option>
+          ${S.parties.map((p) => `<option value="${p.id}"${p.id === party ? ' selected' : ''}>${e(p.name)}</option>`).join('')}</select></div>
+        <label class="check"><input type="checkbox" name="cancelled" value="1"${showC ? ' checked' : ''}> Show cancelled</label>
+        <div class="actions"><button type="submit">Filter</button><a class="btn" href="#/orders">Clear</a></div></form>
+      <div class="panel scroll">${rows.length ? `<table><thead><tr><th>Delivery day</th><th>Client or store</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody>
+        ${rows.map((o) => { const p = partyById(o.party); return `<tr><td class="nowrap">${longDate(o.date)}</td><td>${e(p.name)} <span class="muted small">${KIND[p.kind]}</span></td>
+          <td class="small">${e(o.lines.map(lineText).join(' · '))}</td><td>${o.status === 'open' ? '<span class="pill p-ok">Open</span>' : '<span class="pill p-draft">Cancelled</span>'}</td>
+          <td><a href="#/orders/${o.id}">Open</a></td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">No orders match. <a href="#/orders/new">Take an order</a>.</p>'}</div>`);
+  }
+
+  function orderFormHtml(v, err, { past, extra }) {
+    const ps = S.parties.filter((p) => p.active || p.id === v.party);
+    const its = S.items.filter((i) => i.active);
+    const n = v.lines.length + Math.max(extra || 0, Math.max(0, 6 - v.lines.length), 1);
+    let lines = '';
+    for (let i = 0; i < n; i++) {
+      const l = v.lines[i] || ['', ''], le = err['line' + i];
+      lines += `<div class="line${le ? ' bad' : ''}"><select name="item" aria-label="Item ${i + 1}"><option value="">Item…</option>
+        ${['baboy', 'manok'].map((s) => `<optgroup label="${SPECIES[s]}">${its.filter((it) => it.species === s).map((it) => `<option value="${it.id}"${it.id === Number(l[0]) ? ' selected' : ''}>${e(it.name)} (${it.unit})</option>`).join('')}</optgroup>`).join('')}
+        </select><input name="qty" inputmode="decimal" aria-label="Quantity ${i + 1}" placeholder="Qty" value="${e(l[1])}">${le ? `<p class="field-err">${e(le)}</p>` : ''}</div>`;
+    }
+    return `<form class="panel form" id="order" novalidate>
+      <div class="field"><label for="party_id">Client or store</label><select id="party_id" name="party_id"${err.party ? ' aria-invalid="true"' : ''}><option value="">Pick one…</option>
+        ${['store', 'client'].map((k) => `<optgroup label="${k === 'store' ? 'FJC stores' : 'Clients'}">${ps.filter((p) => p.kind === k).map((p) => `<option value="${p.id}"${p.id === v.party ? ' selected' : ''}>${e(p.name)}</option>`).join('')}</optgroup>`).join('')}
+      </select>${err.party ? `<p class="field-err">${e(err.party)}</p>` : ''}</div>
+      ${field('delivery_date', 'Delivery day', v.date, err.date, { type: 'date' })}
+      <fieldset class="full lines"><legend>Items</legend><div class="line head-row"><span>Item</span><span>Quantity</span></div>${lines}
+        ${err.lines ? `<p class="field-err">${e(err.lines)}</p>` : ''}<div><button type="submit" name="more" value="1" class="small">Add more lines</button></div></fieldset>
+      <div class="field full"><label for="notes">Notes <span class="muted">(optional)</span></label><input id="notes" name="notes" value="${e(v.notes)}" maxlength="500"></div>
+      ${past ? `<div class="field full"><label for="reason">Reason for changing a past order</label><input id="reason" name="reason" value="${e(v.reason || '')}">${err.reason ? `<p class="field-err">${e(err.reason)}</p>` : ''}</div>` : ''}
+      <div class="actions"><button class="primary" type="submit">Save order</button><a class="btn" href="#/orders">Discard changes</a></div></form>`;
+  }
+
+  function newOrder(u, q) {
+    const p = pending; pending = null;
+    const v = p?.v || { party: '', date: validDate(q.get('date')) ? q.get('date') : phDay(1), lines: [], notes: '' };
+    shell(u, 'A', `${subtabs('orders')}<div class="head"><div><a class="small" href="#/orders">← Orders</a><h1 tabindex="-1">New order</h1></div></div>${orderFormHtml(v, p?.err || {}, { extra: p?.extra })}`);
+  }
+
+  function orderView(u, o) {
+    const p = pending; pending = null;
+    const v = p?.v || { party: o.party, date: o.date, lines: o.lines.map((l) => [l[0], q3(l[1])]), notes: o.notes };
+    const err = p?.err || {}, party = partyById(o.party), past = isPastDay(o.date);
+    shell(u, 'A', `${subtabs('orders')}<div class="head"><div><a class="small" href="#/orders?date=${o.date}">← Orders</a><h1 tabindex="-1">Order ${o.id}: ${e(party.name)}</h1>
+      <p class="sub">${longDate(o.date)} · ${o.status === 'open' ? 'Open' : 'Cancelled'} · taken by ${e(nameOf(o.created_by))} on ${ph(o.created_at)}</p></div></div>${notice()}
+      ${o.status === 'open' ? `${orderFormHtml(v, err, { past, extra: p?.extra })}
+        <form class="panel form" id="cancel" novalidate><h2 class="full">Cancel this order</h2>
+          ${past ? `<div class="field full"><label for="cancel_reason">Reason</label><input id="cancel_reason" name="reason">${err.cancel ? `<p class="field-err">${e(err.cancel)}</p>` : ''}</div>` : '<p class="hint full">The order stays on record as cancelled and drops out of the forecast.</p>'}
+          <div class="actions"><button type="submit" class="danger">Cancel order ${o.id}</button></div></form>`
+        : `<div class="panel"><table><thead><tr><th>Item</th><th class="n">Quantity</th></tr></thead><tbody>${o.lines.map((l) => { const i = itemById(l[0]); return `<tr><td>${SPECIES[i.species]} · ${e(i.name)}</td><td class="n mono">${q3(l[1])} ${i.unit}</td></tr>`; }).join('')}</tbody></table></div>`}
+      <div class="panel"><h2>History</h2><ul class="history">${[...o.history].reverse().map((h) => `<li><span class="muted small">${ph(h.at)}</span> ${e(nameOf(h.by))} ${e(h.what)}${h.reason ? ` <span class="muted">(reason: ${e(h.reason)})</span>` : ''}</li>`).join('')}</ul></div>`);
+  }
+
+  function forecastData(date) {
+    const open = S.orders.filter((o) => o.date === date && o.status === 'open');
+    const tot = new Map(), buyers = new Map();
+    for (const o of open) for (const [id, q] of o.lines) { tot.set(id, (tot.get(id) || 0) + q); (buyers.get(id) || buyers.set(id, new Set()).get(id)).add(o.party); }
+    const totals = S.items.filter((i) => tot.has(i.id)).map((i) => ({ ...i, ordered: r3(tot.get(i.id)), buyers: buyers.get(i.id).size }));
+    const laman = r3(totals.filter((t) => t.laman && t.unit === 'kg').reduce((s, t) => s + t.ordered, 0));
+    const baboy = laman > 0 ? Math.ceil(laman / S.kPerBaboy - 1e-9) : 0;
+    const manok = S.dayPlans[date] ?? null;
+    const stores = S.parties.filter((p) => p.kind === 'store' && p.active);
+    const left = S.items.filter((i) => i.byp && i.active).map((i) => {
+      const heads = i.species === 'baboy' ? baboy : manok, ordered = r3(tot.get(i.id) || 0);
+      const avail = i.yld != null && heads != null ? r3(heads * i.yld) : null, lf = avail == null ? null : r3(avail - ordered);
+      return { ...i, ordered, avail, lf, suggest: lf > 0 ? stores.filter((s) => !(buyers.get(i.id) || new Set()).has(s.id)).map((s) => s.name) : [] };
+    });
+    return { count: open.length, totals, laman, baboy, manok, left };
+  }
+
+  function forecastView(u, q) {
+    const p = pending; pending = null;
+    const date = validDate(q.get('date')) ? q.get('date') : phDay(1), f = forecastData(date);
+    const tbl = (rows) => rows.length ? `<table><thead><tr><th>Item</th><th class="n">Ordered</th><th class="n">Buyers</th></tr></thead><tbody>${rows.map((t) => `<tr><td>${e(t.name)}${t.laman ? ' <span class="pill p-info">laman</span>' : ''}</td><td class="n mono">${q3(t.ordered)} ${t.unit}</td><td class="n mono">${t.buyers}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nothing ordered.</p>';
+    shell(u, 'A', `${subtabs('forecast')}<div class="head"><div><h1 tabindex="-1">Forecast</h1><p class="sub">For delivery on ${longDate(date)} · ${f.count} open order${f.count === 1 ? '' : 's'}</p></div>
+      <form class="inline" id="fdate"><label for="fd" class="sr">Delivery day</label><input id="fd" name="date" type="date" value="${date}"><button type="submit">Show</button></form></div>${notice()}
+      <div class="tiles"><div class="tile"><div class="k">Laman ordered</div><div class="v">${q3(f.laman)} kg</div></div>
+        <div class="tile accent"><div class="k">Baboy to buy</div><div class="v">${f.baboy}</div><div class="d">${q3(f.laman)} ÷ ${q3(S.kPerBaboy)} kg, rounded up</div></div>
+        <div class="tile"><div class="k">Manok heads</div><div class="v">${f.manok ?? '—'}</div>
+          <form class="inline small-form" id="manok" novalidate><input type="hidden" name="date" value="${date}"><label for="mh" class="sr">Manok heads to buy</label>
+            <input id="mh" name="heads" inputmode="numeric" placeholder="Heads" value="${e(p?.v ?? f.manok ?? '')}"><button type="submit" class="small">Save</button></form>${p?.err ? `<p class="field-err">${e(p.err)}</p>` : ''}</div></div>
+      <div class="grid2"><div class="panel scroll"><h2>Baboy ordered</h2>${tbl(f.totals.filter((t) => t.species === 'baboy'))}</div><div class="panel scroll"><h2>Manok ordered</h2>${tbl(f.totals.filter((t) => t.species === 'manok'))}</div></div>
+      <div class="panel scroll"><h2>Leftover by-products</h2><p class="sub small">What the animals give (heads × yield per head) minus what is ordered. Positive means extra to allocate; negative means orders exceed supply.</p>
+        <table><thead><tr><th>By-product</th><th class="n">From animals</th><th class="n">Ordered</th><th class="n">Left</th><th>Stores that haven’t ordered it</th></tr></thead><tbody>
+        ${f.left.map((l) => `<tr><td>${SPECIES[l.species]} · ${e(l.name)}</td><td class="n mono">${l.avail == null ? `<span class="muted">${l.yld == null ? 'set yield' : 'set heads'}</span>` : `${q3(l.avail)} ${l.unit}`}</td>
+          <td class="n mono">${q3(l.ordered)} ${l.unit}</td><td class="n mono">${l.lf == null ? '—' : `<span class="${l.lf < 0 ? 'neg' : l.lf > 0 ? 'pos' : ''}">${q3(l.lf)} ${l.unit}</span>`}</td><td class="small">${e(l.suggest.join(', '))}</td></tr>`).join('')}</tbody></table>
+        ${ROLES[u.role].admin ? '<p class="hint">Yields per head are set on the <a href="#/items">Items</a> page. In this demo only Baboy Ulo and Atay have sample yields.</p>' : ''}</div>`);
+  }
+
+  const kindSel = (cur) => `<div class="field"><label for="kind">Type</label><select id="kind" name="kind">${Object.entries(KIND).map(([k, l]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${l}</option>`).join('')}</select></div>`;
+  function partiesView(u) {
+    const p = pending; pending = null; const v = p?.v || { name: '', kind: 'store' };
+    shell(u, 'A', `${subtabs('parties')}<div class="head"><div><h1 tabindex="-1">Clients and stores</h1><p class="sub">The list orders are taken for.</p></div></div>${notice()}
+      <form class="panel form" id="party" novalidate><h2 class="full">Add a client or store</h2>${field('name', 'Name', v.name, p?.err?.name)}${kindSel(v.kind)}<div class="actions"><button class="primary" type="submit">Add</button></div></form>
+      <div class="panel scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Status</th><th></th></tr></thead><tbody>${S.parties.map((x) => `<tr><td>${e(x.name)}</td><td>${KIND[x.kind]}</td>
+        <td>${x.active ? '<span class="pill p-ok">Active</span>' : '<span class="pill p-draft">Hidden</span>'}</td><td><a href="#/orders/parties/${x.id}">Edit</a></td></tr>`).join('')}</tbody></table></div>`);
+  }
+  function partyEdit(u, x) {
+    const p = pending; pending = null; const v = p?.v || x;
+    shell(u, 'A', `${subtabs('parties')}<div class="head"><div><a class="small" href="#/orders/parties">← Clients and stores</a><h1 tabindex="-1">${e(x.name)}</h1></div></div>
+      <form class="panel form" id="partyedit" novalidate>${field('name', 'Name', v.name, p?.err?.name)}${kindSel(v.kind)}
+        <div class="field full"><label class="check"><input type="checkbox" name="active" value="1"${v.active ? ' checked' : ''}> Show in the order list</label><p class="hint">Hiding keeps past orders but stops new ones.</p></div>
+        <div class="actions"><button class="primary" type="submit">Save</button></div></form>`);
+  }
+
+  function itemFormHtml(id, title, v, err, edit, locked) {
+    const opt = (cur, map) => Object.entries(map).map(([k, l]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${l}</option>`).join('');
+    return `<form class="panel form" id="${id}" novalidate><h2 class="full">${title}</h2>${field('name', 'Name', v.name, err.name)}
+      <div class="field"><label for="species">Baboy or manok</label><select id="species" name="species">${opt(v.species, SPECIES)}</select></div>
+      <div class="field"><label for="unit">Sold by</label>${locked ? `<p class="static">${v.unit === 'kg' ? 'Kilo (kg)' : 'Piece (pcs)'} <span class="muted small">(already used on orders)</span></p><input type="hidden" name="unit" value="${v.unit}">` : `<select id="unit" name="unit">${opt(v.unit, { kg: 'Kilo (kg)', pcs: 'Piece (pcs)' })}</select>`}</div>
+      ${field('yld', 'Yield per head (optional)', v.yld ?? '', err.yld, { hint: 'How much one animal gives. Used for the leftover forecast.' })}
+      <div class="field full checks"><label class="check"><input type="checkbox" name="laman" value="1"${v.laman ? ' checked' : ''}> Counts as laman for the baboy forecast</label>
+        <label class="check"><input type="checkbox" name="byp" value="1"${v.byp ? ' checked' : ''}> By-product (shows in leftovers)</label>
+        ${edit ? `<label class="check"><input type="checkbox" name="active" value="1"${v.active ? ' checked' : ''}> Show in the order form</label>` : ''}${err.laman ? `<p class="field-err">${e(err.laman)}</p>` : ''}</div>
+      <div class="actions"><button class="primary" type="submit">${edit ? 'Save' : 'Add item'}</button></div></form>`;
+  }
+  function itemsView(u) {
+    const p = pending; pending = null;
+    shell(u, 'items', `<div class="head"><div><h1 tabindex="-1">Items</h1><p class="sub">Every baboy and manok cut and by-product FJC sells. Only the Owner can change this list.</p></div></div>${notice()}
+      <form class="panel form" id="kset" novalidate><h2 class="full">Baboy forecast</h2>${field('k', 'Laman (kg) per baboy', p?.k ?? S.kPerBaboy, p?.kErr, { hint: 'Baboy to buy = laman ordered ÷ this, rounded up.' })}<div class="actions"><button type="submit">Save</button></div></form>
+      ${itemFormHtml('item', 'Add an item', p?.v || { name: '', species: 'baboy', unit: 'kg', yld: '' }, p?.err || {}, false, false)}
+      <div class="panel scroll"><table><thead><tr><th>Item</th><th>Unit</th><th>Counts as laman</th><th>By-product</th><th class="n">Yield per head</th><th>Status</th><th></th></tr></thead><tbody>
+      ${S.items.map((i) => `<tr><td>${SPECIES[i.species]} · ${e(i.name)}</td><td>${i.unit}</td><td>${i.laman ? 'Yes' : ''}</td><td>${i.byp ? 'Yes' : ''}</td>
+        <td class="n mono">${i.yld == null ? '<span class="muted">—</span>' : `${q3(i.yld)} ${i.unit}`}</td><td>${i.active ? '<span class="pill p-ok">Active</span>' : '<span class="pill p-draft">Hidden</span>'}</td>
+        <td><a href="#/items/${i.id}">Edit</a></td></tr>`).join('')}</tbody></table></div>`);
+  }
+  const itemUsed = (id) => S.orders.some((o) => o.lines.some((l) => l[0] === id));
+  function itemEdit(u, i) {
+    const p = pending; pending = null;
+    shell(u, 'items', `<div class="head"><div><a class="small" href="#/items">← Items</a><h1 tabindex="-1">${SPECIES[i.species]} · ${e(i.name)}</h1></div></div>
+      ${itemFormHtml('itemedit', 'Details', p?.v || i, p?.err || {}, true, itemUsed(i.id))}`);
+  }
+
+  // Returns true when the route was handled here.
+  function extraRoute(u, path, q) {
+    if (path === '/items' || path.startsWith('/items/')) {
+      if (!ROLES[u.role].admin) return forbidden(u), true;
+      if (path === '/items') return itemsView(u), true;
+      const i = itemById(path.split('/')[2]); return i ? (itemEdit(u, i), true) : false;
+    }
+    if (path !== '/orders' && !path.startsWith('/orders/')) return false;
+    if (!canOrders(u)) return forbidden(u), true;
+    if (path === '/orders') return ordersList(u, q), true;
+    if (path === '/orders/new') return newOrder(u, q), true;
+    if (path === '/orders/forecast') return forecastView(u, q), true;
+    if (path === '/orders/parties') return partiesView(u), true;
+    const m = path.match(/^\/orders\/parties\/(\d+)$/);
+    if (m) { const x = partyById(m[1]); return x ? (partyEdit(u, x), true) : false; }
+    const o = S.orders.find((x) => x.id === Number(path.split('/')[2]));
+    return o ? (orderView(u, o), true) : false;
+  }
+
+  function readOrder(form) {
+    const fd = new FormData(form), items = fd.getAll('item'), qtys = fd.getAll('qty');
+    return { party: Number(fd.get('party_id')) || '', date: fd.get('delivery_date') || '', notes: (fd.get('notes') || '').trim(), reason: (fd.get('reason') || '').trim(),
+      lines: items.map((it, i) => [Number(it) || '', String(qtys[i] || '').trim()]).filter((l) => l[0] || l[1]) };
+  }
+  function orderErrors(v, keepParty) {
+    const err = {}, p = partyById(v.party);
+    if (!p || (!p.active && p.id !== keepParty)) err.party = 'Pick a client or store.';
+    if (!validDate(v.date)) err.date = 'Pick a delivery day.';
+    v.lines.forEach((l, i) => {
+      const it = itemById(l[0]), q = Number(l[1]);
+      if (!it || !it.active) err['line' + i] = 'Pick an item.';
+      else if (!(q > 0 && q <= 100000)) err['line' + i] = it.unit === 'kg' ? 'Enter kilos above 0.' : 'Enter a number of pieces above 0.';
+      else if (it.unit === 'pcs' && !Number.isInteger(q)) err['line' + i] = 'Pieces must be a whole number.';
+      else if (it.unit === 'kg' && !/^\d+(\.\d{1,3})?$/.test(l[1])) err['line' + i] = 'Use up to 3 decimals for kilos.';
+    });
+    if (!v.lines.length) err.lines = 'Add at least one item.';
+    return err;
+  }
+  const merge = (lines) => { const m = new Map(); for (const [id, q] of lines) m.set(id, r3((m.get(id) || 0) + Number(q))); return [...m]; };
+  const has = (err) => Object.values(err).some(Boolean);
+
+  // Returns true when the form was handled here.
+  function extraSubmit(id, form, u, submitter) {
+    const now = new Date().toISOString(), fd = new FormData(form), path = location.hash.replace(/^#/, '').split('?')[0];
+    if (id === 'ofilter') { const p = new URLSearchParams(); for (const k of ['date', 'party', 'cancelled']) if (fd.get(k)) p.set(k, fd.get(k)); go('#/orders' + (p.size ? '?' + p : '')); return true; }
+    if (id === 'fdate') { go('#/orders/forecast?date=' + (fd.get('date') || '')); return true; }
+    if (id === 'order') {
+      const v = readOrder(form), o = path === '/orders/new' ? null : S.orders.find((x) => x.id === Number(path.split('/')[2]));
+      if (submitter?.name === 'more') { pending = { v, err: {}, extra: 4 }; render(); return true; }
+      const err = orderErrors(v, o?.party);
+      if (o && isPastDay(o.date) && !v.reason) err.reason = 'This order’s delivery day has passed. Say why you’re changing it.';
+      if (has(err)) { pending = { v, err }; render(); return true; }
+      if (!o) {
+        S.orders.push({ id: S.nextOrder++, party: v.party, date: v.date, lines: merge(v.lines), notes: v.notes, status: 'open', created_at: now, created_by: u.id, updated_at: now, updated_by: u.id, history: [{ at: now, by: u.id, what: 'took the order' }] });
+        save(); flash = 'Order saved.'; go('#/orders?date=' + v.date);
+      } else {
+        Object.assign(o, { party: v.party, date: v.date, lines: merge(v.lines), notes: v.notes, updated_at: now, updated_by: u.id });
+        o.history.push({ at: now, by: u.id, what: 'changed the order', reason: v.reason || undefined }); save(); flash = 'Changes saved.'; render();
+      }
+      return true;
+    }
+    if (id === 'cancel') {
+      const o = S.orders.find((x) => x.id === Number(path.split('/')[2])), reason = (fd.get('reason') || '').trim();
+      if (isPastDay(o.date) && !reason) { pending = { err: { cancel: 'This order’s delivery day has passed. Say why you’re cancelling it.' } }; render(); return true; }
+      Object.assign(o, { status: 'cancelled', updated_at: now, updated_by: u.id }); o.history.push({ at: now, by: u.id, what: 'cancelled the order', reason: reason || undefined });
+      save(); flash = 'Order cancelled.'; go('#/orders?date=' + o.date); return true;
+    }
+    if (id === 'manok') {
+      const raw = String(fd.get('heads') || '').trim(), n = raw === '' ? null : Number(raw), date = fd.get('date');
+      if (n !== null && !(Number.isInteger(n) && n >= 0 && n <= 100000)) { pending = { v: raw, err: 'Enter a whole number of heads, or leave it blank.' }; render(); return true; }
+      S.dayPlans[date] = n; save(); flash = 'Manok heads saved.'; render(); return true;
+    }
+    if (id === 'party' || id === 'partyedit') {
+      const x = id === 'partyedit' ? partyById(path.split('/')[3]) : null;
+      const v = { name: (fd.get('name') || '').trim(), kind: fd.get('kind') === 'client' ? 'client' : 'store', active: id === 'party' ? true : fd.get('active') === '1' };
+      const err = !v.name ? 'Enter a name.' : v.name.length > 80 ? 'Use 80 characters or fewer.' : S.parties.some((p) => p.name.toLowerCase() === v.name.toLowerCase() && p !== x) ? 'That name is already on the list.' : '';
+      if (err) { pending = { v, err: { name: err } }; render(); return true; }
+      if (x) Object.assign(x, v); else S.parties.push({ id: S.nextParty++, ...v });
+      save(); flash = x ? 'Saved.' : 'Added.'; go('#/orders/parties'); return true;
+    }
+    if (id === 'kset') {
+      const k = Number(fd.get('k'));
+      if (!(k > 0 && k <= 500)) { pending = { k: fd.get('k'), kErr: 'Enter kilos between 1 and 500.' }; render(); return true; }
+      S.kPerBaboy = k; save(); flash = 'Saved.'; render(); return true;
+    }
+    if (id === 'item' || id === 'itemedit') {
+      const x = id === 'itemedit' ? itemById(path.split('/')[2]) : null, y = String(fd.get('yld') || '').trim();
+      const v = { name: (fd.get('name') || '').trim(), species: fd.get('species') === 'manok' ? 'manok' : 'baboy', unit: fd.get('unit') === 'pcs' ? 'pcs' : 'kg',
+        laman: fd.get('laman') === '1' ? 1 : 0, byp: fd.get('byp') === '1' ? 1 : 0, yld: y === '' ? null : Number(y), active: x ? fd.get('active') === '1' : true };
+      if (x && itemUsed(x.id)) v.unit = x.unit;
+      const err = {};
+      if (!v.name) err.name = 'Enter a name.'; else if (v.name.length > 60) err.name = 'Use 60 characters or fewer.';
+      else if (S.items.some((i) => i !== x && i.species === v.species && i.name.toLowerCase() === v.name.toLowerCase())) err.name = 'That item is already on the list.';
+      if (v.yld !== null && !(v.yld >= 0 && v.yld <= 10000)) err.yld = 'Enter a number, or leave it blank.';
+      if (v.laman && (v.unit !== 'kg' || v.species !== 'baboy')) err.laman = 'Only baboy items sold by the kilo can count as laman.';
+      if (has(err)) { pending = { v: { ...v, yld: y }, err }; render(); return true; }
+      if (x) Object.assign(x, v); else S.items.push({ id: S.nextItem++, ...v });
+      save(); flash = x ? 'Saved.' : 'Item added.'; if (x) go('#/items'); else render(); return true;
+    }
+    return false;
+  }
 
   window.addEventListener('hashchange', render);
   render();
